@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
 import 'custom_text.dart';
-class NewsFeedCard extends StatefulWidget {
+import 'custom_info.dart' show AppImage;
+class PostCard extends StatefulWidget {
  final String userName;
  final String postContent;
  final String date;
@@ -10,7 +11,9 @@ class NewsFeedCard extends StatefulWidget {
  final bool hasImage;
  final String? postImagePath;
  final String? avatarPath;
- const NewsFeedCard({
+ final String? imageUrl;
+ final String? profileImageUrl;
+ const PostCard({
    super.key,
    required this.userName,
    required this.postContent,
@@ -19,11 +22,13 @@ class NewsFeedCard extends StatefulWidget {
    this.hasImage = false,
    this.postImagePath,
    this.avatarPath,
+   this.imageUrl,
+   this.profileImageUrl,
  });
  @override
- State<NewsFeedCard> createState() => _NewsFeedCardState();
+ State<PostCard> createState() => _PostCardState();
 }
-class _NewsFeedCardState extends State<NewsFeedCard> {
+class _PostCardState extends State<PostCard> {
  bool _isLiked = false;
  bool _showComments = false;
  final List<String> _comments = [];
@@ -32,6 +37,15 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
  final FocusNode _commentFocusNode = FocusNode();
  int get _likeCount =>
      widget.numOfLikes + (_isLiked ? 1 : 0);
+ String _resolveImageSource(
+   String? preferred,
+   String? existing,
+ ) {
+   final source = preferred?.trim() ?? '';
+   return source.isNotEmpty
+       ? source
+       : (existing?.trim() ?? '');
+ }
  void _toggleLike() {
    setState(() {
      _isLiked = !_isLiked;
@@ -66,8 +80,9 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
    return Expanded(
      child: InkWell(
        onTap: onTap,
-       borderRadius:
-           BorderRadius.circular(ScreenUtil().setSp(5)),
+       borderRadius: BorderRadius.circular(
+         ScreenUtil().setSp(5),
+       ),
        child: Padding(
          padding: EdgeInsets.symmetric(
            vertical: ScreenUtil().setHeight(6),
@@ -80,7 +95,9 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
                color: color,
                size: ScreenUtil().setSp(18),
              ),
-             SizedBox(width: ScreenUtil().setWidth(5)),
+             SizedBox(
+               width: ScreenUtil().setWidth(5),
+             ),
              CustomText(
                text: label,
                fontSize: ScreenUtil().setSp(12),
@@ -95,11 +112,25 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
  }
  @override
  Widget build(BuildContext context) {
+   final postImageSource = _resolveImageSource(
+     widget.imageUrl,
+     widget.postImagePath,
+   );
+   final avatarSource = _resolveImageSource(
+     widget.profileImageUrl,
+     widget.avatarPath,
+   );
+   final showPostImage =
+       widget.hasImage || postImageSource.isNotEmpty;
    return Card(
-     margin: EdgeInsets.all(ScreenUtil().setSp(10)),
+     margin: EdgeInsets.all(
+       ScreenUtil().setSp(10),
+     ),
      elevation: 2,
      child: Padding(
-       padding: EdgeInsets.all(ScreenUtil().setSp(10)),
+       padding: EdgeInsets.all(
+         ScreenUtil().setSp(10),
+       ),
        child: Column(
          crossAxisAlignment: CrossAxisAlignment.start,
          children: [
@@ -109,17 +140,19 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
                CircleAvatar(
                  radius: ScreenUtil().setSp(18),
                  backgroundColor: Colors.grey[300],
-                 backgroundImage: widget.avatarPath != null
-                     ? AssetImage(widget.avatarPath!)
-                     : null,
-                 child: widget.avatarPath == null
-                     ? Icon(
-                         Icons.person,
-                         color: Colors.grey[700],
-                       )
-                     : null,
+                 child: ClipOval(
+                   child: AppImage(
+                     source: avatarSource,
+                     width: ScreenUtil().setSp(36),
+                     height: ScreenUtil().setSp(36),
+                     fallbackIcon: Icons.person,
+                     iconSize: ScreenUtil().setSp(20),
+                   ),
+                 ),
                ),
-               SizedBox(width: ScreenUtil().setWidth(10)),
+               SizedBox(
+                 width: ScreenUtil().setWidth(10),
+               ),
                Expanded(
                  child: Column(
                    crossAxisAlignment:
@@ -151,33 +184,33 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
                const Icon(Icons.more_horiz),
              ],
            ),
-           SizedBox(height: ScreenUtil().setHeight(8)),
+           SizedBox(
+             height: ScreenUtil().setHeight(8),
+           ),
            // Post content.
            CustomText(
              text: widget.postContent,
              fontSize: ScreenUtil().setSp(12),
              color: Colors.black,
            ),
-           SizedBox(height: ScreenUtil().setHeight(8)),
-           // Optional post image.
-           if (widget.hasImage)
+           SizedBox(
+             height: ScreenUtil().setHeight(8),
+           ),
+           // Optional asset or network post image.
+           if (showPostImage)
              ClipRRect(
                borderRadius: BorderRadius.circular(
                  ScreenUtil().setSp(8),
                ),
-               child: widget.postImagePath != null
-                   ? Image.asset(
-                       widget.postImagePath!,
-                       width: double.infinity,
-                       height: ScreenUtil().setHeight(200),
-                       fit: BoxFit.cover,
-                     )
-                   : SizedBox(
-                       height: ScreenUtil().setHeight(200),
-                       child: const Placeholder(),
-                     ),
+               child: AppImage(
+                 source: postImageSource,
+                 width: double.infinity,
+                 height: ScreenUtil().setHeight(200),
+               ),
              ),
-           SizedBox(height: ScreenUtil().setHeight(8)),
+           SizedBox(
+             height: ScreenUtil().setHeight(8),
+           ),
            // Like count.
            Row(
              children: [
@@ -195,7 +228,9 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
                    size: ScreenUtil().setSp(10),
                  ),
                ),
-               SizedBox(width: ScreenUtil().setWidth(5)),
+               SizedBox(
+                 width: ScreenUtil().setWidth(5),
+               ),
                CustomText(
                  text: _likeCount.toString(),
                  fontSize: ScreenUtil().setSp(12),
@@ -249,7 +284,9 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
                    color: Colors.grey[700],
                  ),
                ),
-               SizedBox(width: ScreenUtil().setWidth(10)),
+               SizedBox(
+                 width: ScreenUtil().setWidth(10),
+               ),
                Expanded(
                  child: TextField(
                    controller: _commentController,
@@ -318,7 +355,9 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
                  ),
                  child: const Text(
                    'No comments yet.',
-                   style: TextStyle(color: Colors.grey),
+                   style: TextStyle(
+                     color: Colors.grey,
+                   ),
                  ),
                ),
              for (final comment in _comments)
