@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../constants.dart';
 import '../widgets/custom_info.dart' show AppImage;
+import 'detail_screen.dart';
 class NotificationScreen extends StatefulWidget {
  const NotificationScreen({super.key});
  @override
@@ -10,6 +11,7 @@ class NotificationScreen extends StatefulWidget {
 class _NotificationScreenState
    extends State<NotificationScreen> {
  final Set<int> _readNotifications = {};
+ final Map<int, int> _updatedLikes = {};
  static const List<String> _names = [
    'Alex',
    'Bea',
@@ -22,10 +24,46 @@ class _NotificationScreenState
    'Iris',
    'Jules',
  ];
- // Network image, asset image, and empty image examples.
+ static const List<String> _contents = [
+   'Hello everyone! This is my first post.',
+   'Sharing a moment from our school activity.',
+   'Finally finished my Flutter assignment!',
+   'A little creativity makes every day better.',
+   'What programming language are you learning?',
+   'Our group project is coming together.',
+   'Take a break and drink some water.',
+   'Working on a new mobile app design.',
+   'Small progress is still progress.',
+   'Happy to be part of this community!',
+ ];
+ static const List<int> _likes = [
+   12,
+   24,
+   35,
+   18,
+   42,
+   29,
+   56,
+   31,
+   64,
+   48,
+ ];
+ // Network image, asset image, and empty-image examples.
  static const List<String> _avatars = [
    'https://flutter.github.io/assets-for-api-docs/assets/widgets/owl-2.jpg',
+   'assets/images/cat.jpg',
+   '',
+ ];
+ static const List<String> _images = [
+   '',
+   'https://picsum.photos/id/237/600/400',
+   '',
    'assets/images/owl.jpg',
+   '',
+   '',
+   '',
+   'https://picsum.photos/id/1025/600/400',
+   '',
    '',
  ];
  static const List<String> _actions = [
@@ -34,6 +72,38 @@ class _NotificationScreenState
    'shared your post.',
    'started following you.',
  ];
+ void _openPost(
+   int notificationIndex,
+   int postIndex,
+   String avatar,
+ ) {
+   setState(() {
+     _readNotifications.add(notificationIndex);
+   });
+   Navigator.push<void>(
+     context,
+     MaterialPageRoute<void>(
+       builder: (context) => DetailScreen(
+         userName: _names[postIndex],
+         postContent: _contents[postIndex],
+         date: 'December ${postIndex + 1}',
+         numOfLikes:
+             _updatedLikes[postIndex] ?? _likes[postIndex],
+         imageUrl: _images[postIndex],
+         profileImageUrl: avatar,
+         hasImage: postIndex.isOdd,
+         onLikeChanged: (count) {
+           if (!mounted) {
+             return;
+           }
+           setState(() {
+             _updatedLikes[postIndex] = count;
+           });
+         },
+       ),
+     ),
+   );
+ }
  @override
  Widget build(BuildContext context) {
    return Container(
@@ -45,10 +115,13 @@ class _NotificationScreenState
          return const Divider(height: 1);
        },
        itemBuilder: (context, index) {
-         final name = _names[index % _names.length];
-         final avatar = _avatars[index % _avatars.length];
-         final action = _actions[index % _actions.length];
-         final isRead = _readNotifications.contains(index);
+         final postIndex = index % _names.length;
+         final avatar =
+             _avatars[postIndex % _avatars.length];
+         final action =
+             _actions[index % _actions.length];
+         final isRead =
+             _readNotifications.contains(index);
          return ListTile(
            contentPadding: const EdgeInsets.symmetric(
              horizontal: 16,
@@ -67,7 +140,7 @@ class _NotificationScreenState
              ),
            ),
            title: Text(
-             '$name $action',
+             '${_names[postIndex]} $action',
              style: TextStyle(
                fontWeight: isRead
                    ? FontWeight.normal
@@ -83,9 +156,7 @@ class _NotificationScreenState
              size: isRead ? 20 : 10,
            ),
            onTap: () {
-             setState(() {
-               _readNotifications.add(index);
-             });
+             _openPost(index, postIndex, avatar);
            },
          );
        },

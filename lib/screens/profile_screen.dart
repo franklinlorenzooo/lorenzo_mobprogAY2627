@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import '../constants.dart';
 import '../widgets/custom_button.dart';
-import '../widgets/custom_info.dart';
 import '../widgets/post_card.dart';
+import '../widgets/custom_info.dart';
 class ProfileScreen extends StatelessWidget {
  const ProfileScreen({super.key});
  static const String _name = 'Franklin Lorenzo';
- // Sample images. Replace with your own asset paths or URLs.
  static const String _avatar =
      'assets/images/profile_picture.jpg';
  static const String _cover =
@@ -88,7 +87,6 @@ class ProfileScreen extends StatelessWidget {
                ),
              ),
              const SizedBox(height: 8),
-             // Wrap prevents the counts overflowing narrow screens.
              const Wrap(
                spacing: 12,
                runSpacing: 4,
@@ -97,7 +95,7 @@ class ProfileScreen extends StatelessWidget {
                    TextSpan(
                      children: [
                        TextSpan(
-                         text: '1M ',
+                         text: '1 Million ',
                          style: TextStyle(
                            fontWeight: FontWeight.bold,
                          ),
@@ -173,7 +171,7 @@ class ProfileScreen extends StatelessWidget {
          numOfLikes: 100,
          date: 'October 11',
          imageUrl: 'assets/images/owl.jpg',
-         profileImageUrl: 'assets/images/owl.jpg',
+         profileImageUrl: _avatar,
        ),
      ],
    );
@@ -184,6 +182,7 @@ class ProfileScreen extends StatelessWidget {
      padding: const EdgeInsets.symmetric(vertical: 12),
      children: const [
        CustomInformation(
+         atProfile: true,
          name: 'Works at',
          post: 'National University',
          description: '',
@@ -196,6 +195,7 @@ class ProfileScreen extends StatelessWidget {
        ),
        Divider(height: 1),
        CustomInformation(
+         atProfile: true,
          name: 'Graduated from',
          post: 'National University',
          description: '',
@@ -284,7 +284,6 @@ class ProfileScreen extends StatelessWidget {
    );
  }
 }
-// Keeps the profile tab widgets alive when changing tabs.
 class _KeepAliveTab extends StatefulWidget {
  const _KeepAliveTab({
    required this.child,
